@@ -27,7 +27,7 @@ namespace ZLogger.Tests
             var json = processor.DequeueAsString();
             var doc = JsonDocument.Parse(json).RootElement;
 
-            doc.GetProperty("Message").GetString().Should().Be("100 00200      2023-12-31");
+            doc.GetProperty("Message").GetString().Should().Be($"100 00200 {new DateTime(2023, 12, 31),15:yyyy-MM-dd}");
             doc.GetProperty("TAKO").GetInt32().Should().Be(100);
             doc.GetProperty("YAKI").GetInt32().Should().Be(200);
             doc.GetProperty("T").GetDateTime().Should().Be(new DateTime(2023, 12, 31));
