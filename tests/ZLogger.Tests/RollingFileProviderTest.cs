@@ -150,7 +150,7 @@ public class RollingFileProviderTest
             x.AddZLoggerRollingFile(options =>
             {
                 // UTC date, which does not change at local midnight
-                options.FilePathSelector = (timestamp, sequence) => Path.Join(directory, $"utc-name-{timestamp:yyyy-MM-dd}-{sequence}.log");
+                options.FilePathSelector = (timestamp, sequence) => Path.Join(directory, FormattableString.Invariant($"utc-name-{timestamp:yyyy-MM-dd}-{sequence}.log"));
                 options.RollingInterval = RollingInterval.Day;
                 options.RollingSizeKB = 5;
                 options.TimeProvider = timeProvider;
@@ -227,7 +227,7 @@ public class RollingFileProviderTest
     {
         var timeProvider = new SteppingTimeProvider(new DateTimeOffset(2000, 1, 1, 9, 30, 0, TimeSpan.Zero));
         var stream = new RollingFileStream(
-            (timestamp, sequence) => Path.Join(directory, $"same-instant-{timestamp:yyyy-MM-dd-HH}-{sequence}.log"),
+            (timestamp, sequence) => Path.Join(directory, FormattableString.Invariant($"same-instant-{timestamp:yyyy-MM-dd-HH}-{sequence}.log")),
             RollingInterval.Hour, 5, timeProvider, false);
         stream.Write(Encoding.UTF8.GetBytes("a"), 0, 1);
 
@@ -308,7 +308,7 @@ public class RollingFileProviderTest
             x.AddZLoggerRollingFile(options =>
             {
                 options.FilePathSelector = (timestamp, sequence) =>
-                    Path.Join(directory, $"{prefix}-{TimeZoneInfo.ConvertTime(timestamp, timeZone):yyyy-MM-dd}-{sequence}.log");
+                    Path.Join(directory, FormattableString.Invariant($"{prefix}-{TimeZoneInfo.ConvertTime(timestamp, timeZone):yyyy-MM-dd}-{sequence}.log"));
                 options.RollingInterval = RollingInterval.Day;
                 options.RollingSizeKB = 5;
                 options.TimeProvider = timeProvider;
