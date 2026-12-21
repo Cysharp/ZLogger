@@ -45,6 +45,59 @@ namespace ZLogger.Tests
             EnumDictionary<HttpStatusCode>.GetUtf8Name(HttpStatusCode.NetworkAuthenticationRequired).ToArray().Should().Equal(Encoding.UTF8.GetBytes("NetworkAuthenticationRequired"));
             EnumDictionary<HttpStatusCode>.GetJsonEncodedName(HttpStatusCode.UnprocessableEntity).Should().Be(JsonEncodedText.Encode("UnprocessableEntity"));
         }
+
+        [Fact]
+        public void UnderlyingTypes()
+        {
+            AssertLookup(SByteEnum.Min, "Min");
+            AssertLookup(SByteEnum.Neg, "Neg");
+            AssertLookup(SByteEnum.Zero, "Zero");
+            AssertLookup((SByteEnum)3, null);
+
+            AssertLookup(ByteEnum.Zero, "Zero");
+            AssertLookup(ByteEnum.Upload, "Upload");
+            AssertLookup((ByteEnum)9, null);
+
+            AssertLookup(Int16Enum.Min, "Min");
+            AssertLookup(Int16Enum.Value, "Value");
+            AssertLookup((Int16Enum)7, null);
+
+            AssertLookup(UInt16Enum.Zero, "Zero");
+            AssertLookup(UInt16Enum.Maxish, "Maxish");
+            AssertLookup((UInt16Enum)3, null);
+
+            AssertLookup(Int32Enum.Neg, "Neg");
+            AssertLookup(Int32Enum.Value, "Value");
+            AssertLookup((Int32Enum)42, null);
+
+            AssertLookup(UInt32Enum.Upload, "Upload");
+            AssertLookup(UInt32Enum.Download, "Download");
+            AssertLookup((UInt32Enum)99, null);
+
+            AssertLookup(Int64Enum.Min, "Min");
+            AssertLookup(Int64Enum.Value, "Value");
+            AssertLookup((Int64Enum)5, null);
+
+            AssertLookup(UInt64Enum.Zero, "Zero");
+            AssertLookup(UInt64Enum.Huge, "Huge");
+            AssertLookup((UInt64Enum)3, null);
+        }
+
+        static void AssertLookup<T>(T value, string expected)
+            where T : struct
+        {
+            EnumDictionary<T>.GetStringName(value).Should().Be(expected);
+            if (expected == null)
+            {
+                EnumDictionary<T>.GetUtf8Name(value).ToArray().Should().BeEmpty();
+                EnumDictionary<T>.GetJsonEncodedName(value).Should().BeNull();
+            }
+            else
+            {
+                EnumDictionary<T>.GetUtf8Name(value).ToArray().Should().Equal(Encoding.UTF8.GetBytes(expected));
+                EnumDictionary<T>.GetJsonEncodedName(value).Should().Be(JsonEncodedText.Encode(expected));
+            }
+        }
     }
 
     public enum Foo
@@ -80,5 +133,54 @@ namespace ZLogger.Tests
         Baz = 3,
         MoreBar = 2,
         End = 4
+    }
+
+    public enum SByteEnum : sbyte
+    {
+        Min = sbyte.MinValue,
+        Neg = -1,
+        Zero = 0
+    }
+
+    public enum ByteEnum : byte
+    {
+        Zero = 0,
+        Upload = 1
+    }
+
+    public enum Int16Enum : short
+    {
+        Min = short.MinValue,
+        Value = 12
+    }
+
+    public enum UInt16Enum : ushort
+    {
+        Zero = 0,
+        Maxish = 40000
+    }
+
+    public enum Int32Enum : int
+    {
+        Neg = -8,
+        Value = 16
+    }
+
+    public enum UInt32Enum : uint
+    {
+        Upload = 1,
+        Download = 2
+    }
+
+    public enum Int64Enum : long
+    {
+        Min = long.MinValue,
+        Value = 64
+    }
+
+    public enum UInt64Enum : ulong
+    {
+        Zero = 0,
+        Huge = 1UL << 40
     }
 }

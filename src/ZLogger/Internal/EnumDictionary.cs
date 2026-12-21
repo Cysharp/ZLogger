@@ -16,22 +16,41 @@ internal static unsafe class EnumDictionary<[DynamicallyAccessedMembers(Dynamica
     public static readonly delegate* managed<T, ReadOnlySpan<byte>> GetUtf8Name; // be careful, zero is not found.
     public static readonly delegate* managed<T, JsonEncodedText?> GetJsonEncodedName;
 
+#if !NET7_0_OR_GREATER
     [UnconditionalSuppressMessage("Trimming", "IL3050:RequiresDynamicCode")]
+#endif
     [UnconditionalSuppressMessage("Trimming", "IL2026:RequiresUnreferencedCode")]
     static EnumDictionary()
     {
         var type = typeof(T);
         var source = new List<(T, EnumName)>();
+        // Enum.GetValues(Type) allocates T[] at runtime. Native AOT throws
+        // NotSupportedException when that array type was not generated
+        // ("'T[]' is missing native code or metadata."), which drops the log entry.
+        // GetValuesAsUnderlyingType returns a primitive array and is AOT-safe.
+#if NET7_0_OR_GREATER
+        foreach (var rawValue in Enum.GetValuesAsUnderlyingType(type))
+        {
+            AddNamedValue((T)Enum.ToObject(type, rawValue));
+        }
+#else
         foreach (var key in Enum.GetValues(type))
         {
-            var name = Enum.GetName(type, key);
-            var utf8Name = Encoding.UTF8.GetBytes(name!);
-            var jsonName = JsonEncodedText.Encode(utf8Name);
+            AddNamedValue((T)key);
+        }
+#endif
 
-            if (name != null)
+        void AddNamedValue(T key)
+        {
+            var name = Enum.GetName(type, key!);
+            if (name == null)
             {
-                source.Add(((T)key, new EnumName(name, utf8Name, jsonName)));
+                return;
             }
+
+            var utf8Name = Encoding.UTF8.GetBytes(name);
+            var jsonName = JsonEncodedText.Encode(utf8Name);
+            source.Add((key, new EnumName(name, utf8Name, jsonName)));
         }
 
         var e = Enum.GetUnderlyingType(type);
